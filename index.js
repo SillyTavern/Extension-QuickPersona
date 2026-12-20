@@ -41,9 +41,20 @@ async function toggleQuickPersonaSelector() {
     await openQuickPersonaSelector();
 }
 
+/**
+ * Sort the personas by name, in the sort direction of the Persona Management panel.
+ * @param {string[]} userAvatars The user avatar identifiers
+ * @returns {string[]} Sorted copy of the list
+ */
+function sortPersonas(userAvatars) {
+    const getName = (userAvatar) => String(power_user.personas[userAvatar] || userAvatar);
+    const direction = power_user.persona_sort_order === 'desc' ? -1 : 1;
+    return [...userAvatars].sort((a, b) => direction * getName(a).localeCompare(getName(b)));
+}
+
 async function openQuickPersonaSelector() {
     isOpen = true;
-    const userAvatars = await getUserAvatars(false);
+    const userAvatars = sortPersonas(await getUserAvatars(false));
     const quickPersonaList = $('<div id="quickPersonaMenu"><ul class="list-group"></ul></div>');
     for (const userAvatar of userAvatars) {
         const personaName = power_user.personas[userAvatar] || userAvatar;
